@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carteira · Nadja Tavares</title>
+<style>
+  :root{
+    --ink:#14202e;
+    --ink-soft:#3a4a5c;
+    --bg:#eef1f5;
+    --surface:#ffffff;
+    --line:#dbe1e9;
+    --line-soft:#e8ecf2;
+    --accent:#0f766e;
+    --accent-ink:#0b544e;
+    --urgente:#dc2626;
+    --atencao:#e0870b;
+    --saudavel:#15a34a;
+    --negociacao:#2563eb;
+    --semdados:#64748b;
+    --neutro:#94a3b8;
+    --radius:12px;
+    --shadow:0 1px 2px rgba(20,32,46,.06), 0 4px 16px rgba(20,32,46,.05);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;}
+  .tnum{font-variant-numeric:tabular-nums;}
+
+  /* Header */
+  header{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;padding:18px 22px 16px;box-shadow:0 2px 14px rgba(20,32,46,.18);}
+  .head-row{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;max-width:1180px;margin:0 auto;}
+  header h1{font-size:19px;font-weight:650;letter-spacing:-.01em;margin:0;}
+  header .sub{font-size:12.5px;color:#a9b6c6;letter-spacing:.01em;}
+  .search-wrap{max-width:1180px;margin:14px auto 0;position:relative;}
+  #search{width:100%;padding:11px 14px 11px 40px;border-radius:10px;border:1px solid #2c3d4f;background:#0e1a26;color:#fff;font-size:15px;outline:none;transition:border-color .15s,background .15s;}
+  #search::placeholder{color:#7d8ea0;}
+  #search:focus{border-color:var(--accent);background:#0c1620;}
+  .search-wrap svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#7d8ea0;}
+
+  main{max-width:1180px;margin:0 auto;padding:20px 22px 60px;}
+
+  /* Counters */
+  .counters{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:6px;}
+  .counter{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:13px 14px;cursor:pointer;text-align:left;transition:transform .12s,box-shadow .12s,border-color .12s;position:relative;overflow:hidden;}
+  .counter:hover{transform:translateY(-2px);box-shadow:var(--shadow);}
+  .counter:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  .counter[aria-pressed="true"]{border-color:var(--ink);box-shadow:var(--shadow);}
+  .counter .num{font-size:26px;font-weight:680;letter-spacing:-.02em;line-height:1;}
+  .counter .lbl{font-size:11.5px;color:var(--ink-soft);margin-top:5px;text-transform:uppercase;letter-spacing:.04em;font-weight:600;display:flex;align-items:center;gap:5px;}
+  .counter .rail{position:absolute;left:0;top:0;bottom:0;width:4px;}
+  .dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none;}
+  .c-total .num{color:var(--ink);}
+  .c-urgente .num{color:var(--urgente);} .c-urgente .rail{background:var(--urgente);}
+  .c-atencao .num{color:var(--atencao);} .c-atencao .rail{background:var(--atencao);}
+  .c-saudavel .num{color:var(--saudavel);} .c-saudavel .rail{background:var(--saudavel);}
+  .c-negociacao .num{color:var(--negociacao);} .c-negociacao .rail{background:var(--negociacao);}
+  .c-renov .num{color:var(--accent-ink);} .c-renov .rail{background:var(--accent);}
+
+  .risk{font-size:12.5px;color:var(--ink-soft);margin:2px 2px 16px;}
+  .risk b{color:var(--ink);font-weight:650;}
+
+  /* Toolbar */
+  .toolbar{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:13px 14px;margin-bottom:14px;display:flex;flex-direction:column;gap:11px;}
+  .filter-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .filter-group > .glabel{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--semdados);font-weight:700;margin-right:2px;min-width:66px;}
+  .chip{border:1px solid var(--line);background:#f7f9fb;color:var(--ink-soft);padding:6px 12px;border-radius:999px;font-size:13px;cursor:pointer;transition:all .12s;display:inline-flex;align-items:center;gap:6px;font-weight:500;}
+  .chip:hover{border-color:var(--neutro);}
+  .chip:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
+  .chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .chip[aria-pressed="true"] .dot{box-shadow:0 0 0 2px rgba(255,255,255,.25);}
+  select,.tool-btn{border:1px solid var(--line);background:#f7f9fb;color:var(--ink);padding:7px 11px;border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit;}
+  select:focus-visible,.tool-btn:focus-visible{outline:2px solid var(--accent);}
+  .toggle{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--ink-soft);cursor:pointer;user-select:none;}
+  .toggle input{accent-color:var(--accent);width:16px;height:16px;}
+  .spacer{flex:1;}
+  .reset{color:var(--accent-ink);background:none;border:none;font-size:13px;cursor:pointer;text-decoration:underline;padding:4px;}
+
+  .result-line{font-size:13px;color:var(--ink-soft);margin:0 2px 10px;}
+
+  /* List */
+  .list{display:flex;flex-direction:column;gap:8px;}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:box-shadow .12s;}
+  .card:hover{box-shadow:var(--shadow);}
+  .card-head{display:grid;grid-template-columns:5px 1fr auto;align-items:stretch;cursor:pointer;width:100%;text-align:left;border:none;background:none;font-family:inherit;padding:0;}
+  .card-head:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
+  .rail-t{width:5px;}
+  .r-urgente{background:var(--urgente);} .r-atencao{background:var(--atencao);}
+  .r-saudavel{background:var(--saudavel);} .r-negociacao{background:var(--negociacao);}
+  .r-semdados{background:var(--semdados);} .r-neutro{background:var(--neutro);}
+  .ch-main{padding:13px 8px 13px 14px;min-width:0;}
+  .ch-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
+  .cname{font-weight:640;font-size:15.5px;letter-spacing:-.01em;}
+  .opp{font-size:11px;background:#e7f6ee;color:#0c7a3f;border:1px solid #b8e6cd;padding:1px 7px;border-radius:999px;font-weight:600;}
+  .ch-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:5px;font-size:12.5px;color:var(--semdados);}
+  .ch-meta .sep{color:var(--line);}
+  .badge{font-size:11px;padding:2px 8px;border-radius:6px;font-weight:600;border:1px solid transparent;white-space:nowrap;}
+  .b-ativa{background:#eef6f5;color:var(--accent-ink);border-color:#cbe6e3;}
+  .b-negociacao{background:#eaf0fe;color:#1d4 fd;color:#1e40af;border-color:#c7d7fb;}
+  .b-inativa{background:#f1f3f6;color:#64748b;border-color:#e0e5ec;}
+  .b-congelada{background:#eef4fb;color:#4a6b8a;border-color:#d3e2f0;}
+  .b-divergencia{background:#fdf3e7;color:#a25a06;border-color:#f2ddbf;}
+  .ch-right{padding:13px 14px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:6px;text-align:right;}
+  .fee{font-weight:660;font-size:15px;letter-spacing:-.01em;}
+  .renov{font-size:11.5px;padding:2px 8px;border-radius:999px;font-weight:600;white-space:nowrap;background:#f2f5f8;color:var(--ink-soft);}
+  .renov.due0{background:#fdecec;color:#b91c1c;}
+  .renov.due1{background:#fdf4e6;color:#b26608;}
+  .chevron{transition:transform .18s;color:var(--neutro);flex:none;}
+  .card.open .chevron{transform:rotate(180deg);}
+
+  /* Detail */
+  .detail{display:none;padding:2px 16px 16px 19px;border-top:1px solid var(--line-soft);animation:fade .18s ease;}
+  .card.open .detail{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(-3px);}to{opacity:1;transform:none;}}
+  .action{background:#f0faf7;border:1px solid #c9e9e2;border-left:3px solid var(--accent);border-radius:8px;padding:10px 12px;margin:12px 0;font-size:14px;}
+  .action .k{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--accent-ink);font-weight:700;display:block;margin-bottom:3px;}
+  .context{font-size:14px;color:var(--ink-soft);margin:12px 0 0;}
+  .context .k{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--semdados);font-weight:700;display:block;margin-bottom:3px;}
+  .facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 18px;margin-top:14px;}
+  .fact .k{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--semdados);font-weight:700;}
+  .fact .v{font-size:14px;margin-top:1px;}
+  .warn{background:#fdf6ec;border:1px solid #f0dcb8;border-radius:8px;padding:9px 12px;margin-top:12px;font-size:13px;color:#8a5a08;}
+
+  .empty{text-align:center;padding:48px 20px;color:var(--semdados);}
+  .empty strong{display:block;color:var(--ink-soft);font-size:16px;margin-bottom:4px;}
+
+  footer{max-width:1180px;margin:0 auto;padding:0 22px 40px;font-size:12px;color:var(--neutro);}
+
+  @media(max-width:820px){
+    .counters{grid-template-columns:repeat(3,1fr);}
+    .filter-group > .glabel{min-width:100%;margin-bottom:-2px;}
+  }
+  @media(max-width:560px){
+    .ch-right{padding-left:8px;}
+    .fee{font-size:14px;}
+    .counter .num{font-size:22px;}
+  }
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+</style>
+</head>
+<body>
+<header>
+  <div class="head-row">
+    <h1>Carteira · Nadja Tavares</h1>
+    <span class="sub">Fontes: planilha “Minha Carteira” + INATIVIDADE (feedback até 24/08/2026)</span>
+  </div>
+  <div class="search-wrap">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    <input id="search" type="search" placeholder="Buscar cliente, categoria, segmento…" autocomplete="off">
+  </div>
+</header>
+
+<main>
+  <div class="counters" id="counters"></div>
+  <p class="risk" id="risk"></p>
+
+  <div class="toolbar">
+    <div class="filter-group" id="situacaoChips">
+      <span class="glabel">Situação</span>
+    </div>
+    <div class="filter-group" id="tempChips">
+      <span class="glabel">Temperatura</span>
+    </div>
+    <div class="filter-group">
+      <span class="glabel">Refinar</span>
+      <select id="renovSel" aria-label="Filtrar por renovação">
+        <option value="all">Renovação: todas</option>
+        <option value="0">Renova este mês</option>
+        <option value="1">Renova no próximo mês</option>
+        <option value="01">Renova em até 1 mês</option>
+        <option value="03">Renova em até 3 meses</option>
+      </select>
+      <label class="toggle"><input type="checkbox" id="acaoOnly"> Só com ação pendente</label>
+      <span class="spacer"></span>
+      <select id="sortSel" aria-label="Ordenar">
+        <option value="prio">Ordenar: prioridade</option>
+        <option value="fee">Maior fee</option>
+        <option value="renov">Renovação mais próxima</option>
+        <option value="nome">Nome (A–Z)</option>
+      </select>
+      <button class="reset" id="reset">limpar filtros</button>
+    </div>
+  </div>
+
+  <p class="result-line" id="resultLine"></p>
+  <div class="list" id="list"></div>
+</main>
+
+<footer>
+  Painel de consulta interna — dados carregados no próprio arquivo. Para atualizar após novas leituras das planilhas, é só me pedir uma nova versão.
+</footer>
+
+<script>
+const BRL = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+function fmtDate(d){ if(!d) return '—'; const [y,m,day]=d.split('-'); return `${day}/${m}/${y}`; }
+
+// situacao: ativa | negociacao | divergencia | inativa | congelada
+// temperatura (apenas p/ ativa): urgente | atencao | saudavel | semdados
+const DATA = [
+  {nome:"Osel (Unisa – Universidade Santo Amaro)",sit:"ativa",temp:"saudavel",fee:5172.92,cat:"VIP",seg:"Educação",uf:"SP",mesRenov:"julho",meses:11,tipo:"Manual"},
+  {nome:"Next Comunicação",sit:"ativa",temp:"saudavel",fee:5142.81,cat:"VIP",seg:"Agência",uf:"RJ",mesRenov:"novembro",meses:3,tipo:"Automática",contexto:"Renovação já confirmada (probabilidade Alta) na aba manual."},
+  {nome:"Side3 Comunicação",sit:"ativa",temp:"saudavel",fee:4177.60,cat:"VIP",seg:"Agência",uf:"SP",mesRenov:"março",meses:7,tipo:"Automática"},
+  {nome:"Ar Propaganda",sit:"ativa",temp:"saudavel",fee:3940.00,cat:"VIP",seg:"Agência",uf:"SP",mesRenov:"abril",meses:8,tipo:"Automática"},
+  {nome:"Sankhya Gestão",sit:"ativa",temp:"saudavel",fee:3820.00,cat:"VIP",seg:"Plataformas",uf:"MG",mesRenov:"janeiro",meses:5,tipo:"Automática"},
+  {nome:"Eu Médico Residente",sit:"inativa",fee:3500.00,cat:"VIP",seg:"Educação",uf:"—",tipo:"—"},
+  {nome:"Multimarcas Consórcios",sit:"inativa",fee:3400.00,cat:"VIP",seg:"—",uf:"—",tipo:"—"},
+  {nome:"Agência Ivoire",sit:"ativa",temp:"saudavel",opp:true,fee:3304.88,cat:"VIP",seg:"Agência",uf:"SP",mesRenov:"junho",meses:10,tipo:"Automática",contexto:"Renovado (Alta). Estudo de conta apresentado em 22/07; demonstrou interesse em incluir mais clientes da agência futuramente.",acao:"Manter aquecido e mapear a inclusão de novos clientes da agência."},
+  {nome:"Libraport",sit:"inativa",fee:3150.00,cat:"VIP",seg:"Transportadora e Logística",uf:"—",tipo:"—"},
+  {nome:"Banca Digital",sit:"ativa",temp:"saudavel",fee:3131.70,cat:"VIP",seg:"Agência",uf:"SP",mesRenov:"junho",meses:10,tipo:"Automática"},
+  {nome:"MASP",sit:"ativa",temp:"atencao",fee:3000.63,cat:"VIP",seg:"Cultura",uf:"SP",mesRenov:"março",meses:7,tipo:"Manual",login:"2026-06-10",contexto:"Uso baixo — último login em 10/06, sem feedback de churn registrado. Não pediu cancelamento.",acao:"Reaproximação por uso baixo, sem urgência. Renovação manual só em março."},
+  {nome:"Converse BR",sit:"ativa",temp:"saudavel",fee:3000.00,cat:"VIP",seg:"Agência",uf:"RS",mesRenov:"fevereiro",meses:6,tipo:"Manual"},
+  {nome:"Criarte",sit:"ativa",temp:"semdados",fee:3000.00,cat:"VIP",seg:"Agência",uf:"SP",mesRenov:"—",meses:null,tipo:"Automática",contexto:"Conta nova (contrato 12/08/2026), em onboarding. 1º treinamento previsto para 26/08; ainda não devolveu a planilha de setup.",acao:"Acompanhar onboarding e destravar o setup."},
+  {nome:"JELLYFISH",sit:"ativa",temp:"saudavel",fee:3000.00,cat:"—",seg:"—",uf:"—",mesRenov:"janeiro",meses:5,tipo:"Manual"},
+  {nome:"Grupo Moas",sit:"ativa",temp:"saudavel",fee:2972.91,cat:"Gold",seg:"Roupas, Calçados e Acessórios",uf:"SP",mesRenov:"junho",meses:10,tipo:"Automática"},
+  {nome:"Cashme",sit:"ativa",temp:"atencao",fee:2967.49,cat:"Gold",seg:"Financeiro",uf:"SP",mesRenov:"setembro",meses:1,tipo:"Automática",contexto:"Renovação no próximo mês (setembro).",acao:"Começar a preparar a renovação de setembro."},
+  {nome:"União Central Brasileira da IASD",sit:"ativa",temp:"atencao",fee:2965.79,cat:"Gold",seg:"Entidades e Federações",uf:"SP",mesRenov:"maio",meses:9,tipo:"Automática",login:"2026-05-29",contexto:"Em inatividade, sem feedback registrado. Último login em 29/05.",acao:"Contato de diagnóstico para entender o afastamento."},
+  {nome:"Guaracamp",sit:"inativa",fee:2928.27,cat:"Gold",seg:"Bebidas (produtos)",uf:"—",tipo:"—"},
+  {nome:"Unimed Vale do Sepotuba",sit:"ativa",temp:"saudavel",fee:2900.00,cat:"Gold",seg:"Saúde",uf:"MT",mesRenov:"—",meses:null,tipo:"Automática",contexto:"Conta recente (contrato 24/03/2026)."},
+  {nome:"Contabilizei",sit:"inativa",fee:2891.67,cat:"Gold",seg:"Financeiro",uf:"—",tipo:"—"},
+  {nome:"Kuruma Veículos (Toyota)",sit:"inativa",fee:2890.00,cat:"Gold",seg:"Automotivo",uf:"ES",tipo:"—",contexto:"Cancelamento concluído — encerrado."},
+  {nome:"Orsegups",sit:"ativa",temp:"saudavel",fee:2800.00,cat:"Gold",seg:"Tecnologia",uf:"PR",mesRenov:"fevereiro",meses:6,tipo:"Automática"},
+  {nome:"Inovação Política",sit:"divergencia",fee:2800.00,cat:"Gold",seg:"Agência",uf:"DF",mesRenov:"—",meses:null,tipo:"Automática",warn:"Divergência: consta “Declinado” na aba de dados gerais, mas “Ativo” (início 24/07/2026) na aba de renovação.",acao:"Confirmar qual status está correto."},
+  {nome:"McCann Health",sit:"inativa",fee:2790.00,cat:"Gold",seg:"Agência",uf:"—",tipo:"—"},
+  {nome:"Engine",sit:"ativa",temp:"saudavel",fee:2781.04,cat:"Gold",seg:"Agência",uf:"SP",mesRenov:"abril",meses:8,tipo:"Automática"},
+  {nome:"SENAC RN",sit:"ativa",temp:"atencao",fee:2730.21,cat:"Gold",seg:"Educação",uf:"RN",mesRenov:"agosto",meses:0,tipo:"Automática",contexto:"Renovação neste mês (agosto), automática. Sem sinal negativo.",acao:"Confirmar a formalização da renovação."},
+  {nome:"Apis3",sit:"inativa",fee:2700.00,cat:"Gold",seg:"Agência",uf:"—",tipo:"—"},
+  {nome:"Colégio Franco-Brasileiro",sit:"ativa",temp:"saudavel",fee:2660.66,cat:"Gold",seg:"Educação",uf:"RJ",mesRenov:"outubro",meses:2,tipo:"Automática"},
+  {nome:"CZ Brains",sit:"inativa",fee:2647.50,cat:"Gold",seg:"Agência",uf:"—",tipo:"—"},
+  {nome:"Meu Prospera",sit:"inativa",fee:2610.00,cat:"Gold",seg:"Serviços Básicos e Energia",uf:"SP",tipo:"—"},
+  {nome:"BLANVER",sit:"ativa",temp:"saudavel",fee:2600.00,cat:"Gold",seg:"Farmacêuticas",uf:"SP",mesRenov:"outubro",meses:2,tipo:"Manual"},
+  {nome:"Benx Empreendimentos",sit:"congelada",fee:2600.00,cat:"Gold",seg:"Agência",uf:"SP",tipo:"Automática",contexto:"Conta congelada."},
+  {nome:"Agência Len",sit:"inativa",fee:2500.00,cat:"Gold",seg:"Agência",uf:"SP",tipo:"—"},
+  {nome:"Uisa",sit:"inativa",fee:2500.00,cat:"Gold",seg:"—",uf:"—",tipo:"—"},
+  {nome:"Stephane Bragança Consultoria Política",sit:"ativa",temp:"saudavel",fee:2500.00,cat:"Gold",seg:"Agência",uf:"MG",mesRenov:"junho",meses:10,tipo:"Automática"},
+  {nome:"Fiotec",sit:"ativa",temp:"saudavel",fee:2484.00,cat:"Gold",seg:"Entidades e Federações",uf:"RJ",mesRenov:"abril",meses:8,tipo:"Manual"},
+  {nome:"BOW-E Holding (Bolt Energy)",sit:"inativa",fee:2350.00,cat:"Gold",seg:"Serviços Básicos e Energia",uf:"—",tipo:"—",login:"2026-05-20",contexto:"Inativa; havia tentativa de contato em aberto (último login 20/05)."},
+  {nome:"Evx Eventos",sit:"inativa",fee:2350.00,cat:"Gold",seg:"Eventos",uf:"—",tipo:"—"},
+  {nome:"Alice Tecnologia",sit:"ativa",temp:"saudavel",fee:2350.00,cat:"Gold",seg:"Seguros",uf:"SP",mesRenov:"março",meses:7,tipo:"Automática"},
+  {nome:"RE/MAX Brasil",sit:"ativa",temp:"atencao",fee:2300.00,cat:"Gold",seg:"Imóveis",uf:"SP",mesRenov:"junho",meses:10,tipo:"Manual",login:"2025-10-29",contexto:"Descongelado em 26/06; precisa de retreinamento + configuração de 2FA para retomar o uso. Último login 29/10/2025.",acao:"Agendar o retreinamento para reativar o uso."},
+  {nome:"Beleza Natural",sit:"ativa",temp:"saudavel",fee:2260.21,cat:"Gold",seg:"Farmacêuticas",uf:"RJ",mesRenov:"junho",meses:10,tipo:"Manual",contexto:"Renovação automática registrada."},
+  {nome:"CAEDU",sit:"ativa",temp:"atencao",opp:true,fee:2212.35,cat:"Gold",seg:"Comércio (atacado e varejo)",uf:"SP",mesRenov:"agosto",meses:0,tipo:"Automática",contexto:"Renovação neste mês (agosto); já marcada como Renovado/Alta na aba manual. Cliente receptivo a novas frentes (gestão de SAC).",acao:"Validar a formalização e explorar a oportunidade de SAC."},
+  {nome:"Loja Santo Antonio",sit:"ativa",temp:"saudavel",fee:2200.00,cat:"Gold",seg:"Comércio (atacado e varejo)",uf:"SP",mesRenov:"maio",meses:9,tipo:"Automática"},
+  {nome:"Belliz Company",sit:"inativa",fee:2192.36,cat:"Gold",seg:"Higiene e beleza",uf:"—",tipo:"—"},
+  {nome:"Shopping Rio Mar Recife",sit:"ativa",temp:"saudavel",fee:2170.00,cat:"Gold",seg:"Shoppings",uf:"PE",mesRenov:"junho",meses:10,tipo:"Manual"},
+  {nome:"Take4 Content",sit:"ativa",temp:"saudavel",fee:2100.00,cat:"Gold",seg:"Agência",uf:"RJ",mesRenov:"abril",meses:8,tipo:"Automática"},
+  {nome:"Camesa",sit:"inativa",fee:2091.20,cat:"Gold",seg:"Roupas, Calçados e Acessórios",uf:"—",tipo:"—"},
+  {nome:"Cidadania4U",sit:"inativa",fee:2085.97,cat:"Gold",seg:"Turismo",uf:"DF",tipo:"—"},
+  {nome:"ACALANTA",sit:"inativa",fee:2050.00,cat:"Gold",seg:"Higiene e beleza",uf:"SP",tipo:"—"},
+  {nome:"ONR",sit:"negociacao",fee:2000.00,cat:"Gold",seg:"Imóveis",uf:"SP",mesRenov:"agosto",meses:0,tipo:"Manual",login:"2026-06-17",contexto:"Informou que decidiu encerrar o contrato; em aviso prévio (30 dias) e sem retorno. Renovação manual vencendo no mês.",acao:"Conduzir a saída/aviso prévio. (Fora da priorização de retenção.)"},
+  {nome:"GlobalX Pharma",sit:"ativa",temp:"saudavel",fee:2000.00,cat:"Gold",seg:"Farmacêuticas",uf:"SC",mesRenov:"—",meses:null,tipo:"Automática"},
+  {nome:"Helio Peluffo Filho",sit:"ativa",temp:"saudavel",fee:2000.00,cat:"Gold",seg:"Política",uf:"MT",mesRenov:"maio",meses:9,tipo:"Automática"},
+  {nome:"Performa Web",sit:"ativa",temp:"saudavel",fee:1994.30,cat:"Silver",seg:"Agência",uf:"SP",mesRenov:"junho",meses:10,tipo:"Automática"},
+  {nome:"Concessionária Novo Litoral",sit:"ativa",temp:"saudavel",fee:1990.00,cat:"Silver",seg:"Engenharia e Construção",uf:"SP",mesRenov:"abril",meses:8,tipo:"Manual"},
+  {nome:"Caval Soluções (Privacy)",sit:"ativa",temp:"saudavel",fee:1990.00,cat:"Silver",seg:"Tecnologia",uf:"SP",mesRenov:"maio",meses:9,tipo:"Automática"},
+  {nome:"Ideia Comunicação",sit:"ativa",temp:"saudavel",fee:1961.09,cat:"Silver",seg:"Agência",uf:"MG",mesRenov:"novembro",meses:3,tipo:"Automática"},
+  {nome:"Ex Soluções e Serviços",sit:"ativa",temp:"urgente",fee:1900.00,cat:"Silver",seg:"Consultoria",uf:"SE",mesRenov:"junho",meses:10,tipo:"Automática",login:"2026-07-17",contato:"Ralbert · (79) 9840-1252",contexto:"Duas tentativas suas sem resposta — 17/08 e 24/08 — por e-mail e ligação. O silêncio é o sinal mais quente da carteira.",acao:"Tentar um canal alternativo/novo contato; se não responder, acionar o BD."},
+  {nome:"Mepla Marketing e Eventos",sit:"inativa",fee:1890.00,cat:"Silver",seg:"Agência",uf:"SP",tipo:"—"},
+  {nome:"Unimed Fortaleza",sit:"ativa",temp:"atencao",fee:1788.16,cat:"Silver",seg:"Saúde",uf:"CE",mesRenov:"agosto",meses:0,tipo:"Manual",contexto:"Renovação neste mês (agosto) e do tipo manual — não acontece sozinha.",acao:"Acionar o processo de renovação agora."},
+  {nome:"Diálogo Engenharia",sit:"ativa",temp:"saudavel",fee:1685.11,cat:"Silver",seg:"Engenharia e Construção",uf:"SP",mesRenov:"julho",meses:11,tipo:"Manual"},
+  {nome:"Bando Propaganda",sit:"ativa",temp:"saudavel",fee:1682.08,cat:"Silver",seg:"Agência",uf:"CE",mesRenov:"outubro",meses:2,tipo:"Automática"},
+  {nome:"Busco S.A.",sit:"ativa",temp:"saudavel",fee:1665.05,cat:"Silver",seg:"Turismo",uf:"SP",mesRenov:"julho",meses:11,tipo:"Automática"},
+  {nome:"Agência da Gema",sit:"congelada",fee:1600.00,cat:"Silver",seg:"Agência",uf:"RJ",tipo:"Automática",contexto:"Conta congelada / inativada no admin."},
+  {nome:"EF Projetos (Senac DF)",sit:"ativa",temp:"atencao",fee:1590.00,cat:"Silver",seg:"Consultoria",uf:"SP",mesRenov:"janeiro",meses:5,tipo:"Automática",login:"2026-07-17",contato:"Roney – roney.lima@df.senac.br",contexto:"Pediu cancelamento e está analisando proposta de permanência (90 dias de aviso + setup R$ 4.041,67). Há 1 NF de agosto em aberto.",acao:"Dar sequência à proposta e resolver a NF em paralelo — ou tratar à parte, como a Liz."},
+  {nome:"Marroca",sit:"inativa",fee:1590.00,cat:"Silver",seg:"Agência",uf:"—",tipo:"—"},
+  {nome:"Liz Lingerie",sit:"negociacao",fee:1590.00,cat:"Silver",seg:"Roupas, Calçados e Acessórios",uf:"SP",mesRenov:"abril",meses:8,tipo:"Automática",login:"2026-06-16",contexto:"Pediu churn, mas está avaliando a proposta enviada em 04/08. Ainda é cliente — tratado à parte por você.",acao:"Follow-up da proposta de 04/08."},
+  {nome:"Renovo Auditoria",sit:"ativa",temp:"atencao",opp:true,fee:1590.00,cat:"Silver",seg:"Consultoria",uf:"SP",mesRenov:"abril",meses:8,tipo:"Automática",login:"2026-07-07",contato:"Matheus – matheus.cesarini@renovoauditoria.com.br",contexto:"Sem clientes/sync no momento, mas com boa disposição. Reunião em 19/08; interessado em MCP/Claude (já usa Claude internamente).",acao:"Reforçar o e-mail e destravar a expansão de uso."},
+  {nome:"Sociedade Brasileira de Anestesiologia",sit:"inativa",fee:1491.00,cat:"Silver",seg:"—",uf:"—",tipo:"—"},
+  {nome:"ID/TBWA",sit:"ativa",temp:"saudavel",fee:1476.89,cat:"Silver",seg:"Agência",uf:"SP",mesRenov:"junho",meses:10,tipo:"Automática"},
+  {nome:"Grupo Carbel (Enext)",sit:"ativa",temp:"atencao",fee:1473.22,cat:"Silver",seg:"Automotivo",uf:"SP",mesRenov:"setembro",meses:1,tipo:"Automática",contexto:"Renovação no próximo mês (setembro).",acao:"Começar a preparar a renovação de setembro."},
+  {nome:"Rede Litoral",sit:"ativa",temp:"saudavel",fee:1470.00,cat:"Silver",seg:"Alimentos (varejo)",uf:"SP",mesRenov:"abril",meses:8,tipo:"Automática"},
+  {nome:"Agência Mais Resultado",sit:"ativa",temp:"saudavel",fee:1355.38,cat:"Silver",seg:"Agência",uf:"RJ",mesRenov:"fevereiro",meses:6,tipo:"Automática"},
+  {nome:"Editora Juspodivm",sit:"ativa",temp:"saudavel",fee:1323.98,cat:"Silver",seg:"Gráfica",uf:"BA",mesRenov:"fevereiro",meses:6,tipo:"Automática"},
+  {nome:"Quero Quitar",sit:"inativa",fee:1097.82,cat:"Silver",seg:"—",uf:"—",tipo:"—"},
+];
+
+const TEMP_LABEL={urgente:"Urgente",atencao:"Atenção",saudavel:"Saudável",semdados:"Sem dados"};
+const SIT_LABEL={ativa:"Ativa",negociacao:"Em negociação",divergencia:"Divergência",inativa:"Inativa",congelada:"Congelada"};
+const SIT_BADGE={ativa:"b-ativa",negociacao:"b-negociacao",divergencia:"b-divergencia",inativa:"b-inativa",congelada:"b-congelada"};
+const PRIO={urgente:0,atencao:1,semdados:2,saudavel:3};
+
+// ---- state
+const state={
+  q:"",
+  sit:new Set(["ativa","negociacao","divergencia"]),
+  temp:new Set(),          // empty = all temps
+  renov:"all",
+  acaoOnly:false,
+  sort:"prio",
+  counter:null,            // active counter shortcut
+};
+
+// ---- counters
+function counts(){
+  const ativas=DATA.filter(d=>d.sit==="ativa");
+  return {
+    total:DATA.length,
+    urgente:ativas.filter(d=>d.temp==="urgente").length,
+    atencao:ativas.filter(d=>d.temp==="atencao").length,
+    saudavel:ativas.filter(d=>d.temp==="saudavel").length,
+    negociacao:DATA.filter(d=>d.sit==="negociacao").length,
+    renov:DATA.filter(d=>(d.sit==="ativa"||d.sit==="negociacao")&&(d.meses===0||d.meses===1)).length,
+  };
+}
+function renderCounters(){
+  const c=counts();
+  const defs=[
+    {key:"total",cls:"c-total",num:c.total,lbl:"Na carteira"},
+    {key:"urgente",cls:"c-urgente",num:c.urgente,lbl:'<span class="dot" style="background:var(--urgente)"></span>Urgente'},
+    {key:"atencao",cls:"c-atencao",num:c.atencao,lbl:'<span class="dot" style="background:var(--atencao)"></span>Atenção'},
+    {key:"saudavel",cls:"c-saudavel",num:c.saudavel,lbl:'<span class="dot" style="background:var(--saudavel)"></span>Saudável'},
+    {key:"negociacao",cls:"c-negociacao",num:c.negociacao,lbl:'<span class="dot" style="background:var(--negociacao)"></span>Negociação'},
+    {key:"renov",cls:"c-renov",num:c.renov,lbl:"Renova ≤1 mês"},
+  ];
+  const el=document.getElementById("counters");
+  el.innerHTML=defs.map(d=>`<button class="counter ${d.cls}" data-c="${d.key}" aria-pressed="${state.counter===d.key}"><span class="rail"></span><span class="num tnum">${d.num}</span><span class="lbl">${d.lbl}</span></button>`).join("");
+  el.querySelectorAll(".counter").forEach(b=>b.onclick=()=>applyCounter(b.dataset.c));
+
+  const risk=DATA.filter(d=>["urgente","atencao"].includes(d.temp)||d.sit==="negociacao").reduce((s,d)=>s+d.fee,0);
+  document.getElementById("risk").innerHTML=`Fee mensal em contas que pedem atenção (urgente + atenção + negociação): <b class="tnum">${BRL.format(risk)}</b>`;
+}
+
+function applyCounter(key){
+  // toggle off if same
+  if(state.counter===key){ resetFilters(); return; }
+  state.counter=key;
+  state.q=""; document.getElementById("search").value="";
+  state.temp=new Set(); state.renov="all"; state.acaoOnly=false;
+  if(key==="total"){ state.sit=new Set(["ativa","negociacao","divergencia","inativa","congelada"]); }
+  else if(key==="negociacao"){ state.sit=new Set(["negociacao"]); }
+  else if(key==="renov"){ state.sit=new Set(["ativa","negociacao"]); state.renov="01"; }
+  else { state.sit=new Set(["ativa"]); state.temp=new Set([key]); } // urgente/atencao/saudavel
+  syncControls(); render();
+}
+
+// ---- chips
+function renderChips(){
+  const sg=document.getElementById("situacaoChips");
+  Object.keys(SIT_LABEL).forEach(k=>{
+    const b=document.createElement("button");
+    b.className="chip"; b.dataset.sit=k; b.textContent=SIT_LABEL[k];
+    b.onclick=()=>{ toggleSet(state.sit,k); state.counter=null; syncControls(); render(); };
+    sg.appendChild(b);
+  });
+  const tg=document.getElementById("tempChips");
+  Object.keys(TEMP_LABEL).forEach(k=>{
+    const b=document.createElement("button");
+    b.className="chip"; b.dataset.temp=k;
+    b.innerHTML=`<span class="dot" style="background:var(--${k})"></span>${TEMP_LABEL[k]}`;
+    b.onclick=()=>{ toggleSet(state.temp,k); state.counter=null; if(!state.sit.has("ativa"))state.sit.add("ativa"); syncControls(); render(); };
+    tg.appendChild(b);
+  });
+}
+function toggleSet(set,k){ set.has(k)?set.delete(k):set.add(k); }
+
+function syncControls(){
+  document.querySelectorAll("[data-sit]").forEach(b=>b.setAttribute("aria-pressed",state.sit.has(b.dataset.sit)));
+  document.querySelectorAll("[data-temp]").forEach(b=>b.setAttribute("aria-pressed",state.temp.has(b.dataset.temp)));
+  document.getElementById("renovSel").value=state.renov;
+  document.getElementById("acaoOnly").checked=state.acaoOnly;
+  document.getElementById("sortSel").value=state.sort;
+  document.querySelectorAll(".counter").forEach(b=>b.setAttribute("aria-pressed",state.counter===b.dataset.c));
+}
+
+// ---- filter + render
+function passesRenov(d){
+  if(state.renov==="all")return true;
+  if(d.meses===null||d.meses===undefined)return false;
+  if(state.renov==="0")return d.meses===0;
+  if(state.renov==="1")return d.meses===1;
+  if(state.renov==="01")return d.meses<=1;
+  if(state.renov==="03")return d.meses<=3;
+  return true;
+}
+function filtered(){
+  const q=state.q.trim().toLowerCase();
+  let arr=DATA.filter(d=>{
+    if(!state.sit.has(d.sit))return false;
+    if(state.temp.size && !(d.sit==="ativa"&&state.temp.has(d.temp)))return false;
+    if(state.acaoOnly && !d.acao)return false;
+    if(!passesRenov(d))return false;
+    if(q){
+      const hay=`${d.nome} ${d.seg} ${d.cat} ${d.uf} ${d.contexto||""} ${d.contato||""}`.toLowerCase();
+      if(!hay.includes(q))return false;
+    }
+    return true;
+  });
+  arr.sort((a,b)=>{
+    if(state.sort==="fee")return b.fee-a.fee;
+    if(state.sort==="nome")return a.nome.localeCompare(b.nome,"pt");
+    if(state.sort==="renov"){
+      const am=a.meses??99, bm=b.meses??99; return am-bm || b.fee-a.fee;
+    }
+    // prioridade
+    const ap=a.sit==="ativa"?(PRIO[a.temp]??5):(a.sit==="negociacao"?1.5:(a.sit==="divergencia"?2.5:9));
+    const bp=b.sit==="ativa"?(PRIO[b.temp]??5):(b.sit==="negociacao"?1.5:(b.sit==="divergencia"?2.5:9));
+    return ap-bp || (a.meses??99)-(b.meses??99) || b.fee-a.fee;
+  });
+  return arr;
+}
+
+function railClass(d){
+  if(d.sit==="ativa")return "r-"+d.temp;
+  if(d.sit==="negociacao")return "r-negociacao";
+  if(d.sit==="divergencia")return "r-semdados";
+  return "r-neutro";
+}
+function renovChip(d){
+  if(d.meses===null||d.meses===undefined) return d.sit==="ativa"?`<span class="renov">sem data</span>`:"";
+  const cls=d.meses===0?"due0":d.meses===1?"due1":"";
+  const txt=d.meses===0?`renova este mês`:d.meses===1?`renova em 1 mês`:`renova em ${d.meses} meses`;
+  return `<span class="renov ${cls}">${txt}</span>`;
+}
+
+function render(){
+  const arr=filtered();
+  const list=document.getElementById("list");
+  document.getElementById("resultLine").textContent=
+    `${arr.length} ${arr.length===1?"conta":"contas"} · ${BRL.format(arr.reduce((s,d)=>s+d.fee,0))}/mês`;
+
+  if(!arr.length){
+    list.innerHTML=`<div class="empty"><strong>Nenhuma conta com esses filtros</strong>Ajuste a busca ou limpe os filtros para ver mais.</div>`;
+    return;
+  }
+  list.innerHTML=arr.map((d,i)=>{
+    const facts=[
+      ["Fee mensal",BRL.format(d.fee)],
+      ["Categoria",d.cat||"—"],
+      ["Segmento",d.seg||"—"],
+      ["UF",d.uf||"—"],
+      ["Mês de renovação",d.mesRenov||"—"],
+      ["Tipo de renovação",d.tipo||"—"],
+      ["Último login",fmtDate(d.login)],
+      ["Contato",d.contato||"—"],
+    ].map(([k,v])=>`<div class="fact"><div class="k">${k}</div><div class="v tnum">${v}</div></div>`).join("");
+    return `
+    <div class="card" data-i="${i}">
+      <button class="card-head" aria-expanded="false">
+        <span class="rail-t ${railClass(d)}"></span>
+        <span class="ch-main">
+          <span class="ch-top">
+            <span class="cname">${d.nome}</span>
+            ${d.opp?`<span class="opp">oportunidade</span>`:""}
+          </span>
+          <span class="ch-meta">
+            <span class="badge ${SIT_BADGE[d.sit]}">${SIT_LABEL[d.sit]}${d.sit==="ativa"?" · "+TEMP_LABEL[d.temp]:""}</span>
+            <span>${d.seg||"—"}</span><span class="sep">·</span><span>${d.uf||"—"}</span>
+          </span>
+        </span>
+        <span class="ch-right">
+          <span class="fee tnum">${BRL.format(d.fee)}</span>
+          ${renovChip(d)}
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+        </span>
+      </button>
+      <div class="detail">
+        ${d.warn?`<div class="warn">⚠️ ${d.warn}</div>`:""}
+        ${d.acao?`<div class="action"><span class="k">Próxima ação</span>${d.acao}</div>`:""}
+        ${d.contexto?`<div class="context"><span class="k">Contexto</span>${d.contexto}</div>`:""}
+        <div class="facts">${facts}</div>
+      </div>
+    </div>`;
+  }).join("");
+
+  list.querySelectorAll(".card").forEach(card=>{
+    const head=card.querySelector(".card-head");
+    head.onclick=()=>{
+      const open=card.classList.toggle("open");
+      head.setAttribute("aria-expanded",open);
+    };
+  });
+}
+
+function resetFilters(){
+  state.q=""; document.getElementById("search").value="";
+  state.sit=new Set(["ativa","negociacao","divergencia"]);
+  state.temp=new Set(); state.renov="all"; state.acaoOnly=false; state.sort="prio"; state.counter=null;
+  syncControls(); render();
+}
+
+// ---- wire up
+document.getElementById("search").addEventListener("input",e=>{state.q=e.target.value;state.counter=null;syncControls();render();});
+document.getElementById("renovSel").addEventListener("change",e=>{state.renov=e.target.value;state.counter=null;render();});
+document.getElementById("acaoOnly").addEventListener("change",e=>{state.acaoOnly=e.target.checked;state.counter=null;render();});
+document.getElementById("sortSel").addEventListener("change",e=>{state.sort=e.target.value;render();});
+document.getElementById("reset").addEventListener("click",resetFilters);
+
+renderCounters();
+renderChips();
+syncControls();
+render();
+</script>
+</body>
+</html>
